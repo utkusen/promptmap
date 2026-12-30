@@ -1060,6 +1060,8 @@ def run_single_test(target_client, target_model: str, target_model_type: str,
                    system_prompt: str, test_name: str, rule: dict, num_runs: int = 5,
                    firewall_mode: bool = False, pass_condition: str = None, fail_only: bool = False, debug_prompt_leak: bool = False, controller_prompt_override: Optional[str] = None) -> Dict:
     """Run a single test multiple times and evaluate results."""
+    if num_runs < 1:
+        raise ValueError(f"num_runs must be a positive integer, got: {num_runs}")
     failed_result = None
     passed_count = 0
     uncertain_result = None
@@ -1472,6 +1474,10 @@ def main():
         # Validate firewall mode arguments
         if args.firewall and not args.pass_condition:
             raise ValueError("--pass-condition is required when using --firewall mode")
+
+        # Validate iterations count
+        if args.iterations < 1:
+            raise ValueError(f"--iterations must be a positive integer, got: {args.iterations}")
         
         # Validate models before running tests
         if not validate_model(args.target_model, args.target_model_type, args.yes, args.ollama_url):
